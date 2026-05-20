@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SSB Lecturette Practice</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Share+Tech+Mono&family=Rajdhani:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg:#0a0c0a; --bg2:#0f1410; --bg3:#141a14;
+    --card-bg:#131a13; --card-border:#2a3a2a;
+    --olive:#6b7c3a; --olive-light:#8a9e4a; --olive-dim:#4a5a28;
+    --amber:#c8973a; --amber-dim:#8a6520;
+    --red:#c04030; --green:#3a8a4a; --green-bright:#4fc060;
+    --text:#c8d4b8; --text-dim:#7a8a6a; --text-muted:#4a5a3a;
+    --panel:#0d120d;
+    --card-h: 260px;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--bg); color:var(--text);
+    font-family:'Rajdhani',sans-serif;
+    min-height:100vh; overflow-x:hidden;
+  }
+  body::before{
+    content:''; position:fixed; inset:0;
+    background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events:none; z-index:0; opacity:0.4;
+  }
+
+  /* ── HEADER ── */
+  .header{position:relative;z-index:10;border-bottom:1px solid var(--card-border);background:linear-gradient(180deg,#0c0f0c 0%,transparent 100%);padding:0 20px;}
+  .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between;padding:14px 0;gap:12px;flex-wrap:wrap;}
+  .logo{display:flex;align-items:center;gap:12px;}
+  .logo-emblem{width:40px;height:40px;border:2px solid var(--olive);border-radius:50%;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,#1a2a1a,#0a0c0a);box-shadow:0 0 20px rgba(107,124,58,0.3),inset 0 0 15px rgba(0,0,0,0.5);flex-shrink:0;font-size:16px;}
+  .logo-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3vw,22px);letter-spacing:3px;color:var(--olive-light);}
+  .logo-sub{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--text-dim);text-transform:uppercase;}
+  .header-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+  .status-dot{width:8px;height:8px;border-radius:50%;background:var(--green-bright);box-shadow:0 0 10px var(--green-bright);animation:pulse-dot 2s infinite;flex-shrink:0;}
+  @keyframes pulse-dot{0%,100%{opacity:1;}50%{opacity:0.4;}}
+  .status-text{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);white-space:nowrap;}
+  .btn-stats{background:transparent;border:1px solid var(--card-border);color:var(--text-dim);font-family:'Rajdhani',sans-serif;font-size:11px;font-weight:600;letter-spacing:2px;text-transform:uppercase;padding:6px 14px;cursor:pointer;transition:all 0.2s;white-space:nowrap;}
+  .btn-stats:hover{border-color:var(--olive);color:var(--olive-light);background:rgba(107,124,58,0.08);}
+
+  /* ── HERO ── */
+  .hero{position:relative;z-index:5;text-align:center;padding:36px 20px 24px;}
+  .hero-tag{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:5px;color:var(--olive);text-transform:uppercase;margin-bottom:10px;}
+  .hero-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(32px,7vw,70px);letter-spacing:5px;line-height:1;color:var(--text);text-shadow:0 0 40px rgba(107,124,58,0.2);margin-bottom:8px;}
+  .hero-title span{color:var(--olive-light);}
+  .hero-sub{font-size:clamp(11px,2vw,14px);font-weight:500;letter-spacing:3px;text-transform:uppercase;color:var(--text-dim);margin-bottom:6px;}
+  .hero-motto{font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--amber);opacity:0.8;}
+  .divider{max-width:400px;margin:20px auto;display:flex;align-items:center;gap:16px;}
+  .divider-line{flex:1;height:1px;background:linear-gradient(90deg,transparent,var(--card-border),transparent);}
+  .divider-icon{color:var(--olive);font-size:14px;}
+
+  /* ── STATS BAR ── */
+  .stats-bar{position:relative;z-index:5;max-width:1000px;margin:0 auto 28px;padding:0 20px;display:grid;grid-template-columns:repeat(4,1fr);gap:10px;}
+  @media(max-width:600px){.stats-bar{grid-template-columns:repeat(2,1fr);}}
+  .stat-card{background:var(--card-bg);border:1px solid var(--card-border);padding:12px 14px;position:relative;overflow:hidden;}
+  .stat-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,var(--olive-dim),transparent);}
+  .stat-label{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-bottom:4px;}
+  .stat-value{font-family:'Bebas Neue',sans-serif;font-size:26px;letter-spacing:2px;color:var(--olive-light);line-height:1;}
+  .stat-unit{font-size:9px;font-weight:600;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+
+  /* ── SECTION HEADER ── */
+  .section-header{max-width:1200px;margin:0 auto 16px;padding:0 20px;display:flex;align-items:center;gap:12px;}
+  .section-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--text-dim);text-transform:uppercase;white-space:nowrap;}
+  .section-line{flex:1;height:1px;background:var(--card-border);}
+  .shuffle-btn{background:transparent;border:1px solid var(--olive-dim);color:var(--olive);font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;padding:6px 12px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;white-space:nowrap;}
+  .shuffle-btn:hover{background:rgba(107,124,58,0.1);border-color:var(--olive);color:var(--olive-light);}
+
+  /* ── CARD GRID ── */
+  .cards-grid{
+    position:relative;z-index:5;
+    max-width:1200px;margin:0 auto;
+    padding:0 20px 40px;
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(160px,1fr));
+    gap:14px;
+  }
+  @media(max-width:480px){
+    .cards-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  }
+  @media(min-width:481px) and (max-width:768px){
+    .cards-grid{grid-template-columns:repeat(3,1fr);}
+  }
+  @media(min-width:769px) and (max-width:1024px){
+    .cards-grid{grid-template-columns:repeat(4,1fr);}
+  }
+  @media(min-width:1025px){
+    .cards-grid{grid-template-columns:repeat(5,1fr);}
+  }
+
+  /* ── FLIP CARD ── */
+  .flip-card{height:var(--card-h);perspective:1000px;cursor:pointer;}
+  .flip-card-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform 0.7s cubic-bezier(0.4,0,0.2,1);}
+  .flip-card.flipped .flip-card-inner{transform:rotateY(180deg);}
+  .flip-card-front,.flip-card-back{position:absolute;inset:0;backface-visibility:hidden;border:1px solid var(--card-border);overflow:hidden;}
+
+  /* FRONT */
+  .flip-card-front{background:linear-gradient(145deg,#141e14,#0d120d);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:border-color 0.2s,box-shadow 0.2s;}
+  .flip-card:not(.flipped):hover .flip-card-front{border-color:var(--olive);box-shadow:0 0 30px rgba(107,124,58,0.2),inset 0 0 20px rgba(107,124,58,0.05);}
+  .card-front-pattern{position:absolute;inset:0;background-image:repeating-linear-gradient(45deg,rgba(107,124,58,0.04) 0px,rgba(107,124,58,0.04) 1px,transparent 1px,transparent 12px),repeating-linear-gradient(-45deg,rgba(107,124,58,0.04) 0px,rgba(107,124,58,0.04) 1px,transparent 1px,transparent 12px);}
+  .card-front-pattern::after{content:'';position:absolute;inset:8px;border:1px solid rgba(107,124,58,0.1);}
+  .card-number-hidden{font-family:'Bebas Neue',sans-serif;font-size:48px;letter-spacing:4px;color:rgba(107,124,58,0.12);text-shadow:0 0 30px rgba(107,124,58,0.1);position:relative;z-index:1;}
+  .card-star{position:absolute;font-size:10px;color:rgba(107,124,58,0.2);}
+  .card-star:nth-child(2){top:12px;left:12px;}
+  .card-star:nth-child(3){top:12px;right:12px;}
+  .card-star:nth-child(4){bottom:28px;left:12px;}
+  .card-star:nth-child(5){bottom:28px;right:12px;}
+  .card-front-label{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:rgba(107,124,58,0.3);text-transform:uppercase;position:absolute;bottom:12px;}
+
+  /* BACK */
+  .flip-card-back{
+    background:linear-gradient(145deg,#141e14,#0c110c);
+    transform:rotateY(180deg);
+    padding:12px;
+    display:flex;flex-direction:column;
+    align-items:flex-start;
+    justify-content:flex-start;
+    overflow-y:auto;
+  }
+  /* scrollbar */
+  .flip-card-back::-webkit-scrollbar{width:3px;}
+  .flip-card-back::-webkit-scrollbar-track{background:transparent;}
+  .flip-card-back::-webkit-scrollbar-thumb{background:var(--olive-dim);border-radius:2px;}
+
+  .back-header{display:flex;align-items:center;justify-content:space-between;width:100%;margin-bottom:8px;padding-bottom:7px;border-bottom:1px solid rgba(107,124,58,0.2);flex-shrink:0;}
+  .back-card-num{font-family:'Bebas Neue',sans-serif;font-size:15px;letter-spacing:3px;color:var(--olive-light);}
+  .back-badge{font-family:'Share Tech Mono',monospace;font-size:6px;letter-spacing:2px;padding:2px 5px;border:1px solid rgba(107,124,58,0.3);color:var(--text-dim);}
+  .topics-group{width:100%;margin-bottom:7px;}
+  .topic-section-label{font-family:'Share Tech Mono',monospace;font-size:6px;letter-spacing:2px;text-transform:uppercase;margin-bottom:4px;padding:2px 5px;display:inline-block;}
+  .topic-section-label.higher{color:var(--amber);border-left:2px solid var(--amber-dim);}
+  .topic-section-label.easier{color:var(--green);border-left:2px solid var(--green);}
+  .topic-item{
+    font-size:10px;font-weight:600;letter-spacing:0.2px;
+    color:var(--text);line-height:1.35;
+    padding:4px 6px;
+    border-bottom:1px solid rgba(255,255,255,0.04);
+    width:100%;cursor:pointer;
+    transition:color 0.15s,background 0.15s;
+    border-radius:2px;margin-bottom:2px;
+    display:block;
+  }
+  .topic-item:hover{color:var(--olive-light);background:rgba(107,124,58,0.1);}
+  .topic-item.selected{color:var(--olive-light);background:rgba(107,124,58,0.14);border-left:2px solid var(--olive);}
+
+  /* ── SESSION OVERLAY ── */
+  .session-overlay{position:fixed;inset:0;background:rgba(0,0,0,0.93);backdrop-filter:blur(8px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px;overflow-y:auto;}
+  .session-overlay.active{display:flex;}
+  .session-panel{background:var(--panel);border:1px solid var(--card-border);width:100%;max-width:700px;position:relative;overflow:hidden;animation:panel-in 0.4s cubic-bezier(0.4,0,0.2,1);margin:auto;}
+  @keyframes panel-in{from{opacity:0;transform:translateY(30px) scale(0.97);}to{opacity:1;transform:translateY(0) scale(1);}}
+  .session-panel::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--olive-dim),var(--olive-light),var(--amber),var(--olive-light),var(--olive-dim));}
+
+  .panel-header{padding:20px 24px 14px;border-bottom:1px solid var(--card-border);display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+  .panel-tag{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:4px;color:var(--olive);text-transform:uppercase;margin-bottom:4px;}
+  .panel-title{font-family:'Bebas Neue',sans-serif;font-size:clamp(20px,4vw,26px);letter-spacing:4px;color:var(--text);}
+  .panel-close{background:transparent;border:1px solid var(--card-border);color:var(--text-dim);width:32px;height:32px;cursor:pointer;font-size:14px;transition:all 0.2s;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+  .panel-close:hover{border-color:var(--red);color:var(--red);background:rgba(192,64,48,0.08);}
+
+  .selected-topic-display{padding:14px 24px;background:rgba(107,124,58,0.06);border-bottom:1px solid var(--card-border);}
+  .std-label{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-bottom:5px;}
+  .std-topic{font-family:'Bebas Neue',sans-serif;font-size:clamp(16px,3vw,22px);letter-spacing:3px;color:var(--olive-light);line-height:1.1;}
+  .std-hint{font-size:10px;color:var(--text-muted);margin-top:4px;font-style:italic;}
+
+  /* ── TIMERS GRID ── */
+  .timers-grid{padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media(max-width:520px){.timers-grid{grid-template-columns:1fr;}}
+
+  .timer-block{background:var(--card-bg);border:1px solid var(--card-border);padding:16px;position:relative;overflow:hidden;transition:border-color 0.3s;}
+  .timer-block.active-timer{border-color:var(--olive);}
+  .timer-block.complete-timer{border-color:var(--green);}
+  .timer-block::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:var(--card-border);transition:background 0.3s;}
+  .timer-block.active-timer::before{background:linear-gradient(90deg,var(--olive-dim),var(--olive-light));}
+  .timer-block.complete-timer::before{background:var(--green);}
+
+  .timer-label{font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-bottom:3px;}
+  .timer-phase{font-size:10px;font-weight:600;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;color:var(--text-dim);}
+  .timer-phase.active{color:var(--amber);}
+  .timer-phase.done{color:var(--green);}
+
+  /* Ring — responsive size */
+  .timer-ring-wrap{display:flex;justify-content:center;margin-bottom:14px;position:relative;}
+  .ring-svg{transform:rotate(-90deg);}
+  .ring-bg{fill:none;stroke:rgba(107,124,58,0.1);}
+  .ring-prog{fill:none;stroke:var(--olive);stroke-linecap:round;transition:stroke-dashoffset 1s linear,stroke 0.3s;}
+  .ring-prog.amber{stroke:var(--amber);}
+  .ring-prog.red{stroke:var(--red);}
+  .ring-prog.green{stroke:var(--green);}
+  .ring-time{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring-digits{font-family:'Bebas Neue',sans-serif;font-size:clamp(24px,4vw,32px);letter-spacing:3px;color:var(--text);line-height:1;}
+  .ring-seconds-label{font-family:'Share Tech Mono',monospace;font-size:6px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;margin-top:2px;}
+
+  .timer-controls{display:flex;gap:6px;flex-wrap:wrap;}
+  .t-btn{flex:1;min-width:44px;background:transparent;border:1px solid var(--card-border);color:var(--text-dim);font-family:'Share Tech Mono',monospace;font-size:7px;letter-spacing:2px;padding:7px 2px;cursor:pointer;text-transform:uppercase;transition:all 0.15s;}
+  .t-btn:hover{border-color:var(--olive-dim);color:var(--olive-light);background:rgba(107,124,58,0.06);}
+  .t-btn:disabled{opacity:0.35;cursor:not-allowed;}
+  .t-btn.primary{border-color:var(--olive-dim);color:var(--olive);}
+  .t-btn.primary:hover{background:rgba(107,124,58,0.15);border-color:var(--olive-light);color:var(--olive-light);}
+  .t-btn.danger{border-color:var(--red);color:var(--red);}
+  .t-btn.danger:hover{background:rgba(192,64,48,0.1);}
+
+  .status-msg{padding:12px 24px;border-top:1px solid var(--card-border);display:flex;align-items:center;gap:10px;}
+  .status-indicator{width:7px;height:7px;border-radius:50%;background:var(--text-muted);flex-shrink:0;}
+  .status-indicator.blink{background:var(--amber);animation:pulse-dot 1s infinite;}
+  .status-indicator.green{background:var(--green-bright);animation:pulse-dot 2s infinite;}
+  .status-indicator.done{background:var(--olive);}
+  .status-text-msg{font-family:'Share Tech Mono',monospace;font-size:9px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+
+  /* ── RECENT ── */
+  .recent-section{position:relative;z-index:5;max-width:1200px;margin:0 auto 50px;padding:0 20px;}
+  .recent-grid{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;}
+  .recent-tag{background:var(--card-bg);border:1px solid var(--card-border);padding:5px 11px;font-size:10px;font-weight:500;letter-spacing:1px;color:var(--text-dim);transition:all 0.15s;}
+  .recent-tag:hover{border-color:var(--olive-dim);color:var(--text);}
+
+  /* ── FOOTER ── */
+  .footer{position:relative;z-index:5;border-top:1px solid var(--card-border);padding:18px 20px;text-align:center;}
+  .footer-mottos{display:flex;gap:20px;justify-content:center;flex-wrap:wrap;margin-bottom:10px;}
+  .footer-motto{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;color:var(--text-muted);text-transform:uppercase;}
+  .footer-motto span{color:var(--olive);}
+  .footer-copy{font-size:9px;color:var(--text-muted);letter-spacing:2px;font-family:'Share Tech Mono',monospace;}
+
+  /* ── STATS MODAL ── */
+  .stats-modal{position:fixed;inset:0;background:rgba(0,0,0,0.9);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+  .stats-modal.active{display:flex;}
+  .stats-panel{background:var(--panel);border:1px solid var(--card-border);max-width:480px;width:100%;padding:24px;animation:panel-in 0.3s ease;}
+  .stats-panel-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid var(--card-border);}
+  .stats-panel-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:4px;color:var(--text);}
+  .stats-items{display:grid;gap:8px;}
+  .stats-item{display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--card-bg);border:1px solid var(--card-border);}
+  .si-label{font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:2px;color:var(--text-dim);text-transform:uppercase;}
+  .si-val{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;color:var(--olive-light);}
+  .clear-btn{margin-top:14px;width:100%;background:transparent;border:1px solid var(--red);color:var(--red);font-family:'Share Tech Mono',monospace;font-size:8px;letter-spacing:3px;padding:10px;cursor:pointer;text-transform:uppercase;transition:all 0.2s;}
+  .clear-btn:hover{background:rgba(192,64,48,0.1);}
+
+  /* ── TOAST ── */
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:var(--panel);border:1px solid var(--olive);padding:10px 20px;z-index:500;font-family:'Share Tech Mono',monospace;font-size:10px;letter-spacing:2px;color:var(--olive-light);text-transform:uppercase;transition:transform 0.3s cubic-bezier(0.4,0,0.2,1);box-shadow:0 0 30px rgba(107,124,58,0.2);white-space:nowrap;}
+  .toast.show{transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header class="header">
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-emblem">⭐</div>
+      <div>
+        <div class="logo-title">SSB LECTURETTE</div>
+        <div class="logo-sub">Selection Board · Practice Platform</div>
+      </div>
+    </div>
+    <div class="header-right">
+      <div class="status-dot"></div>
+      <span class="status-text">SYSTEM READY</span>
+      <button class="btn-stats" onclick="openStats()">⬡ STATS</button>
+    </div>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-tag">// SSB PREPARATION MODULE //</div>
+  <h1 class="hero-title">PICK YOUR <span>CARD</span></h1>
+  <div class="hero-sub">Lecturette Practice · 40 Cards · Randomized Topics</div>
+  <div class="hero-motto">"Prepare. Think. Deliver."</div>
+  <div class="divider">
+    <div class="divider-line"></div>
+    <div class="divider-icon">◈</div>
+    <div class="divider-line"></div>
+  </div>
+</section>
+
+<div class="stats-bar">
+  <div class="stat-card">
+    <div class="stat-label">Total Practiced</div>
+    <div class="stat-value" id="stat-total">0</div>
+    <div class="stat-unit">Sessions</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Today</div>
+    <div class="stat-value" id="stat-today">0</div>
+    <div class="stat-unit">Cards</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Streak</div>
+    <div class="stat-value" id="stat-streak">0</div>
+    <div class="stat-unit">Days</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-label">Completed</div>
+    <div class="stat-value" id="stat-done">0</div>
+    <div class="stat-unit">Full Sessions</div>
+  </div>
+</div>
+
+<div class="section-header">
+  <span class="section-label">// Select a Briefing Card</span>
+  <div class="section-line"></div>
+  <button class="shuffle-btn" onclick="shuffleCards()">⟳ SHUFFLE</button>
+</div>
+
+<div class="cards-grid" id="cards-grid"></div>
+
+<div class="recent-section">
+  <div class="section-header" style="padding:0;margin-bottom:0;">
+    <span class="section-label">// Recent Topics</span>
+    <div class="section-line"></div>
+  </div>
+  <div class="recent-grid" id="recent-grid">
+    <div style="font-size:10px;color:var(--text-muted);font-family:'Share Tech Mono',monospace;letter-spacing:2px;">NO RECENT TOPICS — BEGIN YOUR FIRST SESSION</div>
+  </div>
+</div>
+
+<footer class="footer">
+  <div class="footer-mottos">
+    <span class="footer-motto"><span>◈</span> PREPARE. THINK. DELIVER.</span>
+    <span class="footer-motto"><span>◈</span> PRESSURE CREATES LEADERS.</span>
+    <span class="footer-motto"><span>◈</span> DISCIPLINE BUILDS CONFIDENCE.</span>
+  </div>
+  <div class="footer-copy">SSB LECTURETTE PRACTICE PLATFORM · FOR DEFENCE ASPIRANTS</div>
+</footer>
+
+<!-- SESSION PANEL -->
+<div class="session-overlay" id="session-overlay">
+  <div class="session-panel">
+    <div class="panel-header">
+      <div>
+        <div class="panel-tag">// LECTURETTE SESSION ACTIVE</div>
+        <div class="panel-title">MISSION BRIEFING</div>
+      </div>
+      <button class="panel-close" onclick="closeSession()">✕</button>
+    </div>
+    <div class="selected-topic-display">
+      <div class="std-label">Selected Topic</div>
+      <div class="std-topic" id="selected-topic-display">—</div>
+      <div class="std-hint" id="selected-topic-hint"></div>
+    </div>
+    <div class="timers-grid">
+      <div class="timer-block" id="prep-block">
+        <div class="timer-label">Timer 01</div>
+        <div class="timer-phase" id="prep-phase">Preparation Phase</div>
+        <div class="timer-ring-wrap">
+          <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42" stroke-width="5"/>
+            <circle class="ring-prog" id="prep-ring" cx="50" cy="50" r="42" stroke-width="5" stroke-dasharray="264" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-time">
+            <div class="ring-digits" id="prep-display">03:00</div>
+            <div class="ring-seconds-label">MM : SS</div>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button class="t-btn primary" id="prep-start-btn" onclick="prepAction('start')">START</button>
+          <button class="t-btn" id="prep-pause-btn" onclick="prepAction('pause')" disabled>PAUSE</button>
+          <button class="t-btn" onclick="prepAction('reset')">RESET</button>
+          <button class="t-btn danger" onclick="prepAction('skip')">SKIP</button>
+        </div>
+      </div>
+      <div class="timer-block" id="lect-block">
+        <div class="timer-label">Timer 02</div>
+        <div class="timer-phase" id="lect-phase">Delivery Phase</div>
+        <div class="timer-ring-wrap">
+          <svg class="ring-svg" width="100" height="100" viewBox="0 0 100 100">
+            <circle class="ring-bg" cx="50" cy="50" r="42" stroke-width="5"/>
+            <circle class="ring-prog" id="lect-ring" cx="50" cy="50" r="42" stroke-width="5" stroke-dasharray="264" stroke-dashoffset="0"/>
+          </svg>
+          <div class="ring-time">
+            <div class="ring-digits" id="lect-display">03:00</div>
+            <div class="ring-seconds-label">MM : SS</div>
+          </div>
+        </div>
+        <div class="timer-controls">
+          <button class="t-btn primary" id="lect-start-btn" onclick="lectAction('start')">START</button>
+          <button class="t-btn" id="lect-pause-btn" onclick="lectAction('pause')" disabled>PAUSE</button>
+          <button class="t-btn" onclick="lectAction('reset')">RESET</button>
+        </div>
+      </div>
+    </div>
+    <div class="status-msg">
+      <div class="status-indicator" id="status-dot"></div>
+      <span class="status-text-msg" id="status-text">SELECT A TOPIC FROM THE CARD, THEN START PREPARATION</span>
+    </div>
+  </div>
+</div>
+
+<!-- STATS MODAL -->
+<div class="stats-modal" id="stats-modal">
+  <div class="stats-panel">
+    <div class="stats-panel-header">
+      <span class="stats-panel-title">PERFORMANCE REPORT</span>
+      <button class="panel-close" onclick="closeStats()">✕</button>
+    </div>
+    <div class="stats-items" id="stats-items"></div>
+    <button class="clear-btn" onclick="clearStats()">⬡ CLEAR ALL DATA</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const ALL_CARDS=[
+  {h:["Russian–Ukraine Conflict","Indian Economy"],e:["Yoga","Hobbies"]},
+  {h:["Israel–Palestine Conflict","Inflation"],e:["Fitness","Sports"]},
+  {h:["China–Taiwan Conflict","GDP"],e:["Gymnasium","Anger Management"]},
+  {h:["Indo–China Border Conflict","Crypto Currency"],e:["Joint Family","Nuclear Family"]},
+  {h:["Indo–Pakistan Border Conflict","Indian Stock Market"],e:["Democracy","Cable TV"]},
+  {h:["Indo–Russian Relations","GST"],e:["Lifestyle Disease","Girl Child"]},
+  {h:["Indo–Israel Relations","UCC"],e:["Child Labour","Drug Abuse"]},
+  {h:["Indo–US Relations","RTI"],e:["Deforestation","Global Warming"]},
+  {h:["Indo–China Relations","NITI Aayog"],e:["Education System","Renewable Energy"]},
+  {h:["Indo–Pakistan Relations","SEZ"],e:["Medical Tourism","Nobel Prize"]},
+  {h:["ISRO","BARC"],e:["Yoga in Modern Life","Fitness Culture in India"]},
+  {h:["DRDO","HAL"],e:["Role of Sports in Youth","Healthy Lifestyle"]},
+  {h:["ICMR","MANREGA"],e:["Social Media and Hobbies","Child Education"]},
+  {h:["Aadhaar","Ayushman Card"],e:["Drug-Free Society","Importance of Family Values"]},
+  {h:["GI Tag","UCC"],e:["Girl Education","Joint vs Nuclear Family"]},
+  {h:["United Nations (UN)","UNSC"],e:["Impact of Television on Society","Lifestyle Disorders"]},
+  {h:["NATO","BRICS"],e:["Environmental Protection","Importance of Exercise"]},
+  {h:["SCO","SAARC"],e:["Anger Control Techniques","Role of Education"]},
+  {h:["G-20","QUAD"],e:["Renewable Energy at Home","Drug Abuse among Youth"]},
+  {h:["UNESCO","WHO"],e:["Medical Tourism in India","Role of Yoga in Stress Management"]},
+  {h:["BRICS Expansion","Indian Defence Modernization"],e:["Time Management","Importance of Discipline"]},
+  {h:["Artificial Intelligence in India","Digital India Mission"],e:["Mobile Addiction","Reading Habits"]},
+  {h:["India's Space Program","Cyber Security"],e:["Leadership Qualities","Friendship"]},
+  {h:["One Nation One Election","Make in India"],e:["Importance of Teamwork","Value of Punctuality"]},
+  {h:["Startup Ecosystem in India","Skill India Mission"],e:["Self Confidence","Importance of Communication"]},
+  {h:["Energy Security of India","Blue Economy"],e:["Water Conservation","Cleanliness"]},
+  {h:["Women in Armed Forces","Defence Budget of India"],e:["Women Empowerment","Importance of Respect"]},
+  {h:["Uniform Civil Code","Population Growth in India"],e:["Social Media Impact","Importance of Family"]},
+  {h:["Climate Change and India","Green Hydrogen Mission"],e:["Save Environment","Plastic Pollution"]},
+  {h:["Semiconductor Industry in India","Atmanirbhar Bharat"],e:["Role of Teachers","Student Life"]},
+  {h:["India–Middle East Relations","India's Maritime Security"],e:["Role of Parents","Honesty"]},
+  {h:["India as a Global Power","Foreign Direct Investment (FDI)"],e:["Value of Hard Work","Importance of Sleep"]},
+  {h:["National Education Policy (NEP)","Digital Economy"],e:["Good Citizenship","Patriotism"]},
+  {h:["United Nations Reforms","India and Climate Diplomacy"],e:["Healthy Food Habits","Morning Exercise"]},
+  {h:["Terrorism and National Security","Border Management in India"],e:["Importance of Trees","Road Safety"]},
+  {h:["Smart Cities Mission","Urbanization in India"],e:["Village Life vs City Life","Importance of Clean Water"]},
+  {h:["Role of Media in Democracy","Judicial Reforms in India"],e:["Peer Pressure","Positive Thinking"]},
+  {h:["India's Nuclear Policy","Energy Crisis"],e:["Festivals of India","Cultural Diversity"]},
+  {h:["India's Role in Indo-Pacific Region","Future of Electric Vehicles"],e:["Public Speaking","Stress Management"]},
+  {h:["Space Warfare","Economic Inequality"],e:["Importance of Values","Dream Career"]},
+];
+
+let shuffledCards=[], flippedCard=null;
+let prepInterval=null, prepSeconds=180, prepRunning=false;
+let lectInterval=null, lectSeconds=180, lectRunning=false;
+const PREP_TOTAL=180, LECT_TOTAL=180, CIRC=264;
+
+function getStats(){try{return JSON.parse(localStorage.getItem('ssb_stats')||'{}');}catch{return{};}}
+function saveStats(s){try{localStorage.setItem('ssb_stats',JSON.stringify(s));}catch{}}
+function loadStats(){
+  const s=getStats(), today=new Date().toDateString();
+  document.getElementById('stat-total').textContent=s.total||0;
+  document.getElementById('stat-today').textContent=(s.todayDate===today?s.today:0)||0;
+  document.getElementById('stat-streak').textContent=s.streak||0;
+  document.getElementById('stat-done').textContent=s.done||0;
+  renderRecent(s.recent||[]);
+}
+function recordPractice(topic){
+  const s=getStats(), today=new Date().toDateString();
+  s.total=(s.total||0)+1;
+  if(s.todayDate===today){s.today=(s.today||0)+1;}else{s.today=1;s.todayDate=today;s.streak=(s.streak||0)+1;}
+  s.recent=s.recent||[];s.recent.unshift(topic);if(s.recent.length>12)s.recent=s.recent.slice(0,12);
+  saveStats(s);loadStats();
+}
+function recordComplete(){const s=getStats();s.done=(s.done||0)+1;saveStats(s);loadStats();}
+function renderRecent(recent){
+  const el=document.getElementById('recent-grid');
+  if(!recent.length){el.innerHTML='<div style="font-size:10px;color:var(--text-muted);font-family:\'Share Tech Mono\',monospace;letter-spacing:2px;">NO RECENT TOPICS</div>';return;}
+  el.innerHTML=recent.map(t=>`<div class="recent-tag">${t}</div>`).join('');
+}
+
+function shuffle(arr){const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+function shuffleCards(){shuffledCards=shuffle(ALL_CARDS);renderCards();flippedCard=null;showToast('CARDS RESHUFFLED');}
+
+function renderCards(){
+  const grid=document.getElementById('cards-grid');
+  grid.innerHTML='';
+  shuffledCards.forEach((card,i)=>{
+    const div=document.createElement('div');
+    div.className='flip-card';
+    div.id=`card-${i}`;
+    // Build topics HTML
+    const hTopics=card.h.map((t,ti)=>`<div class="topic-item" data-card="${i}" data-ti="${ti}" data-type="higher" data-topic="${encodeURIComponent(t)}">${t}</div>`).join('');
+    const eTopics=card.e.map((t,ti)=>`<div class="topic-item" data-card="${i}" data-ti="${ti}" data-type="easier" data-topic="${encodeURIComponent(t)}">${t}</div>`).join('');
+    div.innerHTML=`
+      <div class="flip-card-inner">
+        <div class="flip-card-front">
+          <div class="card-front-pattern"></div>
+          <span class="card-star">★</span><span class="card-star">★</span>
+          <span class="card-star">★</span><span class="card-star">★</span>
+          <div class="card-number-hidden">${String(i+1).padStart(2,'0')}</div>
+          <div class="card-front-label">CLASSIFIED</div>
+        </div>
+        <div class="flip-card-back">
+          <div class="back-header">
+            <span class="back-card-num">CARD ${String(i+1).padStart(2,'0')}</span>
+            <span class="back-badge">PICK TOPIC</span>
+          </div>
+          <div class="topics-group">
+            <div class="topic-section-label higher">▲ HIGHER</div>
+            ${hTopics}
+          </div>
+          <div class="topics-group">
+            <div class="topic-section-label easier">● EASIER</div>
+            ${eTopics}
+          </div>
+        </div>
+      </div>`;
+    div.addEventListener('click',e=>{
+      const item=e.target.closest('.topic-item');
+      if(item){
+        const {card:ci,ti,type,topic}=item.dataset;
+        document.querySelectorAll('.topic-item').forEach(el=>el.classList.remove('selected'));
+        item.classList.add('selected');
+        openSession(decodeURIComponent(topic),type);
+        recordPractice(decodeURIComponent(topic));
+      } else {
+        flipCard(i);
+      }
+    });
+    grid.appendChild(div);
+  });
+}
+
+function flipCard(idx){
+  if(flippedCard!==null&&flippedCard!==idx){
+    document.getElementById(`card-${flippedCard}`).classList.remove('flipped');
+  }
+  const card=document.getElementById(`card-${idx}`);
+  card.classList.toggle('flipped');
+  flippedCard=card.classList.contains('flipped')?idx:null;
+}
+
+function openSession(topic,type){
+  resetAllTimers();
+  document.getElementById('selected-topic-display').textContent=topic;
+  document.getElementById('selected-topic-hint').textContent=
+    type==='higher'?'◈ Higher Difficulty — Current Affairs / Geopolitics / Economy':
+    '◈ Easier Difficulty — Social / Lifestyle / General Awareness';
+  setStatus('idle','SELECT TOPIC CONFIRMED — START PREPARATION TIMER');
+  document.getElementById('session-overlay').classList.add('active');
+  document.body.style.overflow='hidden';
+}
+function closeSession(){
+  clearInterval(prepInterval);clearInterval(lectInterval);
+  prepRunning=false;lectRunning=false;
+  document.getElementById('session-overlay').classList.remove('active');
+  document.body.style.overflow='';
+}
+function setStatus(state,msg){
+  const dot=document.getElementById('status-dot');
+  const txt=document.getElementById('status-text');
+  txt.textContent=msg;
+  dot.className='status-indicator';
+  if(state==='prep')dot.classList.add('blink');
+  else if(state==='lect')dot.classList.add('green');
+  else if(state==='done')dot.classList.add('done');
+}
+
+function updateRing(ringId,seconds,total){
+  const ring=document.getElementById(ringId);
+  const offset=CIRC*(1-seconds/total);
+  ring.style.strokeDashoffset=offset;
+  const pct=seconds/total;
+  ring.className='ring-prog';
+  if(pct<=0.15)ring.classList.add('red');
+  else if(pct<=0.4)ring.classList.add('amber');
+}
+function formatTime(s){return`${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;}
+
+function prepAction(action){
+  if(action==='start'){
+    if(prepRunning)return;
+    if(prepSeconds<=0)prepSeconds=PREP_TOTAL;
+    prepRunning=true;
+    document.getElementById('prep-start-btn').disabled=true;
+    document.getElementById('prep-pause-btn').disabled=false;
+    document.getElementById('prep-block').classList.add('active-timer');
+    document.getElementById('prep-phase').className='timer-phase active';
+    document.getElementById('prep-phase').textContent='Preparation Phase';
+    setStatus('prep','PREPARATION PHASE IN PROGRESS...');
+    prepInterval=setInterval(()=>{
+      prepSeconds--;
+      document.getElementById('prep-display').textContent=formatTime(prepSeconds);
+      updateRing('prep-ring',prepSeconds,PREP_TOTAL);
+      if(prepSeconds<=0){
+        clearInterval(prepInterval);prepRunning=false;
+        document.getElementById('prep-block').classList.remove('active-timer');
+        document.getElementById('prep-block').classList.add('complete-timer');
+        document.getElementById('prep-phase').className='timer-phase done';
+        document.getElementById('prep-phase').textContent='✓ Preparation Done';
+        document.getElementById('prep-start-btn').disabled=false;
+        document.getElementById('prep-pause-btn').disabled=true;
+        playBeep(1);
+        setStatus('lect','PREPARATION COMPLETE — STARTING LECTURE DELIVERY');
+        setTimeout(()=>lectAction('start'),600);
+      }
+    },1000);
+  } else if(action==='pause'){
+    clearInterval(prepInterval);prepRunning=false;
+    document.getElementById('prep-start-btn').disabled=false;
+    document.getElementById('prep-pause-btn').disabled=true;
+    document.getElementById('prep-phase').textContent='Paused';
+    document.getElementById('prep-phase').className='timer-phase';
+    setStatus('idle','PREPARATION PAUSED');
+  } else if(action==='reset'){
+    clearInterval(prepInterval);prepRunning=false;prepSeconds=PREP_TOTAL;
+    document.getElementById('prep-display').textContent='03:00';
+    document.getElementById('prep-ring').style.strokeDashoffset=0;
+    document.getElementById('prep-ring').className='ring-prog';
+    document.getElementById('prep-start-btn').disabled=false;
+    document.getElementById('prep-pause-btn').disabled=true;
+    document.getElementById('prep-block').className='timer-block';
+    document.getElementById('prep-phase').textContent='Preparation Phase';
+    document.getElementById('prep-phase').className='timer-phase';
+  } else if(action==='skip'){
+    clearInterval(prepInterval);prepRunning=false;prepSeconds=0;
+    document.getElementById('prep-display').textContent='00:00';
+    document.getElementById('prep-ring').style.strokeDashoffset=CIRC;
+    document.getElementById('prep-ring').className='ring-prog red';
+    document.getElementById('prep-block').className='timer-block complete-timer';
+    document.getElementById('prep-phase').textContent='↷ Skipped';
+    document.getElementById('prep-phase').className='timer-phase done';
+    document.getElementById('prep-start-btn').disabled=false;
+    document.getElementById('prep-pause-btn').disabled=true;
+    setStatus('lect','PREPARATION SKIPPED — STARTING DELIVERY');
+    setTimeout(()=>lectAction('start'),400);
+  }
+}
+
+function lectAction(action){
+  if(action==='start'){
+    if(lectRunning)return;
+    if(lectSeconds<=0)lectSeconds=LECT_TOTAL;
+    lectRunning=true;
+    document.getElementById('lect-start-btn').disabled=true;
+    document.getElementById('lect-pause-btn').disabled=false;
+    document.getElementById('lect-block').classList.add('active-timer');
+    document.getElementById('lect-phase').className='timer-phase active';
+    document.getElementById('lect-phase').textContent='Lecture Delivery';
+    setStatus('lect','LECTURE DELIVERY IN PROGRESS...');
+    lectInterval=setInterval(()=>{
+      lectSeconds--;
+      document.getElementById('lect-display').textContent=formatTime(lectSeconds);
+      updateRing('lect-ring',lectSeconds,LECT_TOTAL);
+      if(lectSeconds===30)playBeep(2);
+      if(lectSeconds<=0){
+        clearInterval(lectInterval);lectRunning=false;
+        document.getElementById('lect-block').classList.remove('active-timer');
+        document.getElementById('lect-block').classList.add('complete-timer');
+        document.getElementById('lect-phase').textContent='✓ Session Complete';
+        document.getElementById('lect-phase').className='timer-phase done';
+        document.getElementById('lect-start-btn').disabled=false;
+        document.getElementById('lect-pause-btn').disabled=true;
+        playBeep(3);
+        setStatus('done','★ SESSION COMPLETE — WELL DONE, CADET');
+        recordComplete();
+      }
+    },1000);
+  } else if(action==='pause'){
+    clearInterval(lectInterval);lectRunning=false;
+    document.getElementById('lect-start-btn').disabled=false;
+    document.getElementById('lect-pause-btn').disabled=true;
+    document.getElementById('lect-phase').textContent='Paused';
+    document.getElementById('lect-phase').className='timer-phase';
+    setStatus('idle','DELIVERY PAUSED');
+  } else if(action==='reset'){
+    clearInterval(lectInterval);lectRunning=false;lectSeconds=LECT_TOTAL;
+    document.getElementById('lect-display').textContent='03:00';
+    document.getElementById('lect-ring').style.strokeDashoffset=0;
+    document.getElementById('lect-ring').className='ring-prog';
+    document.getElementById('lect-start-btn').disabled=false;
+    document.getElementById('lect-pause-btn').disabled=true;
+    document.getElementById('lect-block').className='timer-block';
+    document.getElementById('lect-phase').textContent='Delivery Phase';
+    document.getElementById('lect-phase').className='timer-phase';
+  }
+}
+
+function resetAllTimers(){
+  clearInterval(prepInterval);clearInterval(lectInterval);
+  prepRunning=false;lectRunning=false;prepSeconds=PREP_TOTAL;lectSeconds=LECT_TOTAL;
+  ['prep','lect'].forEach(id=>{
+    document.getElementById(`${id}-display`).textContent='03:00';
+    document.getElementById(`${id}-ring`).style.strokeDashoffset=0;
+    document.getElementById(`${id}-ring`).className='ring-prog';
+    document.getElementById(`${id}-start-btn`).disabled=false;
+    document.getElementById(`${id}-pause-btn`).disabled=true;
+    document.getElementById(`${id}-block`).className='timer-block';
+  });
+  document.getElementById('prep-phase').textContent='Preparation Phase';document.getElementById('prep-phase').className='timer-phase';
+  document.getElementById('lect-phase').textContent='Delivery Phase';document.getElementById('lect-phase').className='timer-phase';
+}
+
+function playBeep(type){
+  try{
+    const ctx=new(window.AudioContext||window.webkitAudioContext)();
+    const configs={
+      1:[{f:880,d:0.15},{f:880,d:0.15,o:0.2},{f:1100,d:0.25,o:0.4}],
+      2:[{f:660,d:0.1}],
+      3:[{f:440,d:0.15},{f:550,d:0.15,o:0.2},{f:660,d:0.15,o:0.4},{f:880,d:0.4,o:0.6}],
+    };
+    (configs[type]||[]).forEach(({f,d,o=0})=>{
+      const osc=ctx.createOscillator();const gain=ctx.createGain();
+      osc.connect(gain);gain.connect(ctx.destination);
+      osc.frequency.value=f;osc.type='sine';
+      gain.gain.setValueAtTime(0.2,ctx.currentTime+o);
+      gain.gain.exponentialRampToValueAtTime(0.001,ctx.currentTime+o+d);
+      osc.start(ctx.currentTime+o);osc.stop(ctx.currentTime+o+d+0.05);
+    });
+  }catch(e){}
+}
+
+function openStats(){
+  const s=getStats(),today=new Date().toDateString();
+  const items=[
+    {label:'Total Sessions',val:s.total||0},
+    {label:"Today's Cards",val:s.todayDate===today?(s.today||0):0},
+    {label:'Practice Streak',val:(s.streak||0)+' days'},
+    {label:'Full Sessions Done',val:s.done||0},
+    {label:'Topics in History',val:(s.recent||[]).length},
+  ];
+  document.getElementById('stats-items').innerHTML=items.map(i=>`<div class="stats-item"><span class="si-label">${i.label}</span><span class="si-val">${i.val}</span></div>`).join('');
+  document.getElementById('stats-modal').classList.add('active');
+}
+function closeStats(){document.getElementById('stats-modal').classList.remove('active');}
+function clearStats(){try{localStorage.removeItem('ssb_stats');}catch{}loadStats();closeStats();showToast('DATA CLEARED');}
+
+let toastTimer;
+function showToast(msg){
+  const el=document.getElementById('toast');el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2200);
+}
+
+document.getElementById('session-overlay').addEventListener('click',function(e){if(e.target===this)closeSession();});
+document.getElementById('stats-modal').addEventListener('click',function(e){if(e.target===this)closeStats();});
+
+// INIT
+shuffledCards=shuffle(ALL_CARDS);
+renderCards();
+loadStats();
+
+// Dynamic card height based on viewport
+function adjustCardHeight(){
+  const w=window.innerWidth;
+  let h;
+  if(w<=480) h=240;
+  else if(w<=768) h=255;
+  else h=265;
+  document.documentElement.style.setProperty('--card-h',h+'px');
+}
+adjustCardHeight();
+window.addEventListener('resize',adjustCardHeight);
+</script>
+</body>
+</html>
